@@ -115,7 +115,6 @@ button:disabled{opacity:.45;cursor:default}
     <div class="card story">
       <p>學長姊之間一直流傳著一個說法：校園裡的每一件公共藝術，都是過去學生的「思想」化成的。每一件作品都藏著自己的傳說，也守著一片記憶碎片。</p>
       <p>只要解開每件作品的傳說、找回所有記憶碎片，就能喚醒沉睡的校園守護靈，並得到通往寶藏的線索。</p>
-      <p>可是最近，碎片一片片消失，作品也漸漸「不再思考」了。趁畢業之前，你們要把它們一一找回來。</p>
       <p>而你們的第一站，是光復校區的〈三朵會思考的花〉。</p>
     </div>
     <button id="toMap">打開校園地圖</button>
@@ -189,7 +188,7 @@ button:disabled{opacity:.45;cursor:default}
 {
 const $ = id => document.getElementById(id);
 const VIEWS = ['join','lobby','intro','map','station','clear','todo','end'];
-const HINTS = ['注意圖中人物的視線：站到她的背後，讓鏤空的地方框住她注視的姊妹，再看那位姊妹右邊、紅色圈起來的地方。','三個詞照順序是：大姊的視線、二姊的視線、小妹的視線。','第一格是大姊說的會亮的，第二格是二姊不想走路時騎的，第三格是小妹選的約定地點。'];
+const HINTS = ['注意圖中人物的視線：站到她的背後，讓鏤空的地方框住她注視的姊妹，再看那位姊妹右邊（紅色圈起來的方位）。','三個詞照順序是：大姊的視線、二姊的視線、小妹的視線。','第一格是大姊說的會亮的，第二格是二姊不想走路時騎的，第三格是小妹選的約定地點。'];
 const ANS = [['路燈','街燈'],['腳踏車','自行車'],['樹']];
 let lateJoin = false, api = null, shared = false, me = {id:'', name:''}, code = '', room = null, players = [], view = 'join', unsub = [], tick = null;
 
@@ -353,10 +352,20 @@ tick=setInterval(()=>{const c=$('clock');if(c&&room&&room.startedAt)c.textConten
 
 try{const last=JSON.parse(store.get('tsv-last')||'null');if(last){$('nick').value=last.name||'';$('code').value=last.code||'';}}catch(e){}
 
-/* ---- 啟動（Demo：一隊一支手機，進度存在這支手機） ---- */
-me.id=store.get('tsv-id')||('p'+Math.random().toString(36).slice(2,10));store.set('tsv-id',me.id);
-api=localApi();shared=true;
-$('modeNote').textContent='Demo 版：一隊用一支手機一起玩。';
+/* ---- 啟動 ---- */
+(async()=>{
+  let db=null,user=null;
+  const timeout=new Promise(r=>setTimeout(()=>r(null),10000));
+  try{[db,user]=await Promise.race([Promise.all([window.claude?claude.use('db'):null,window.claude?claude.use('user'):null]),timeout.then(()=>[null,null])]);}catch(e){}
+  if(db&&user){
+    try{me.id=await user.id();}catch(e){}
+  }
+  if(db&&me.id){api=dbApi(db);shared=true;$('modeNote').textContent='已連線：同一個房間密碼的隊友會同步看到進度。';}
+  else{
+    me.id=store.get('tsv-id')||('p'+Math.random().toString(36).slice(2,10));store.set('tsv-id',me.id);
+    api=localApi();shared=false;$('modeNote').textContent='目前是單機模式：沒有登入或沒有共用資料，進度只存在這支手機。';
+  }
+})();
 }
 </script>
 </body>
