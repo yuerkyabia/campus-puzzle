@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沉睡的校園記憶 試玩版</title>
+<meta name="claude:search" content="校園實境解謎遊戲《沉睡的校園記憶》的試玩網頁，第一關是三姊妹的視界。玩家輸入共同房間密碼、全員按準備後一起開始，閱讀開場劇情，在校園示意地圖上依序解鎖關卡，並在手機上填空作答與查看提示。風格像一本深紫色的傳說小冊與藏寶圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 校園傳說，像學長姊傳下來的小冊子
+   IDEA: 一本摺起來的藏寶小冊，每一頁是一個畫面
+   PICTURE: 三朵背對背的鏤空花（保留雕塑原色）；校園示意地圖上會亮起的圖釘
+   COLOUR and TYPE: 白底、深紅（校園紅色系），亮暗模式都維持白底；Noto Serif TC 標題 + Noto Sans TC 內文
+   LAYOUT: 手機單欄，一次一個畫面，按鈕在拇指範圍 */
+:root{color-scheme:light;
+--bg:#ffffff;--card:#ffffff;--soft:#f7eeef;--ink:#2b1a1c;--mute:#7d6467;
+--line:#ead7da;--red:#8c1c2c;--pur:#5e0f1c;--pink:#b8485a;--ok:#2e7d4f;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;border-top:6px solid var(--red);background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif TC",serif;color:var(--red);line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,8vw,46px);font-weight:900}h2{font-size:26px}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 48px;min-height:100vh}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:14px;min-height:24px}
+.bar b{color:var(--ink);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 var(--line);border-radius:18px;padding:20px}
+.stack>*+*{margin-top:14px}
+label{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.code{letter-spacing:.4em;text-align:center;font-size:26px;font-weight:700}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--red);color:#fff;width:100%}
+button.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.pur{background:var(--pur)}
+button:disabled{opacity:.45;cursor:default}
+.note{font-size:13px;color:var(--mute)}
+.msg{min-height:1.6em;font-weight:500}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.hero{display:block;width:100%;height:auto;margin:4px 0 10px}
+.players{list-style:none;padding:0;margin:0}
+.players li{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.players li:last-child{border:0}
+.tag{font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.on{background:var(--pur);border-color:var(--pur);color:#fff}
+.story p{margin:0 0 1em;font-size:17px}
+.story p:first-child::first-letter{font-family:"Noto Serif TC",serif;font-size:2.2em;float:left;line-height:1;margin:.05em .12em 0 0;color:var(--red)}
+.map{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.map svg{display:block;width:100%;height:auto}
+.pin{cursor:pointer}.pin.locked{cursor:default}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:p 1.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}@keyframes p{50%{transform:scale(1.35);opacity:.35}}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.blank{display:inline-block;letter-spacing:.15em;font-size:17px;padding:4px 8px;margin:2px 4px;text-align:center;border-radius:8px}
+.sentence{font-size:18px;line-height:2.4}
+.hints{margin:0;padding-left:1.3em}.hints li{margin-bottom:6px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.frag{display:grid;place-items:center;width:96px;height:96px;margin:6px auto 12px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--pur));color:#fff;font:900 44px "Noto Serif TC",serif}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.stats div{background:var(--soft);border-radius:14px;padding:12px}.stats b{display:block;font-size:28px;font-variant-numeric:tabular-nums}
+.clue{background:#fff;border:2px solid #7A1C24;border-radius:18px;padding:18px 18px 20px}
+.clue-h{display:inline-block;background:#7A1C24;color:#fff;font:700 13px "Noto Sans TC",sans-serif;padding:2px 12px;border-radius:999px}
+.clue-t{font:900 24px "Noto Serif TC",serif;color:#7A1C24;margin:8px 0 14px}
+.say{border-left:6px solid var(--c);background:var(--soft);border-radius:4px 14px 14px 4px;padding:10px 14px;margin-bottom:12px}
+.say .who{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+.say p{margin:2px 0 0;font-size:16px}
+.photo{aspect-ratio:4/5;max-width:360px;margin:4px auto 0;border:2px dashed var(--line);border-radius:14px;background:var(--soft);display:grid;place-items:center;text-align:center;color:var(--mute);font-weight:500}
+.photo small{font-weight:400}
+.clue-wrap{position:relative}.sight{position:absolute;inset:0;width:100%;height:100%}
+.clue-img{display:block;width:100%;height:auto;margin:0 auto;border-radius:10px}
+.how{border:1.5px dashed #7A1C24;border-radius:12px;padding:12px 14px;margin:16px 0;font-weight:500}
+.dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin:0 .25em 0 .1em;vertical-align:-.05em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><span id="barL">試玩版</span><span id="barR"></span></div>
+
+  <!-- 加入房間 -->
+  <section id="v-join" class="stack">
+    <svg class="hero" viewBox="0 0 360 200" role="img" aria-label="三朵背對背的鏤空花">
+      <defs><radialGradient id="glow" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#8c1c2c" stop-opacity=".12"/><stop offset="1" stop-color="#8c1c2c" stop-opacity="0"/></radialGradient></defs>
+      <rect width="360" height="200" fill="url(#glow)"/>
+      <g fill="none" stroke-width="9" opacity=".95" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M120 186 C 96 150, 70 120, 84 82 C 94 54, 128 40, 146 62 C 160 80, 150 112, 134 130 C 124 142, 122 164, 126 186" stroke="#F8CAEB"/>
+        <path d="M180 186 C 168 140, 150 104, 166 62 C 176 36, 206 32, 214 60 C 222 88, 202 116, 192 140 C 186 156, 186 172, 188 186" stroke="#E597A6"/>
+        <path d="M240 186 C 236 160, 220 140, 214 116 C 206 84, 226 56, 252 64 C 278 72, 280 106, 266 130 C 256 148, 250 166, 252 186" stroke="#A1A3CC"/>
+      </g>
+      <line x1="60" y1="188" x2="300" y2="188" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
+    </svg>
+    <h1>沉睡的校園記憶</h1>
+    <p class="note" style="margin-top:-6px">校園實境解謎 · 試玩版，目前只有第一關《三姊妹的視界》</p>
+    <form id="joinForm" class="card stack" autocomplete="off">
+      <div><label for="nick">你的暱稱</label><input id="nick" maxlength="12" required placeholder="例如：小花"></div>
+      <div><label for="code">房間密碼（4 位數字，同隊輸入一樣的）</label><input id="code" class="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="0000"></div>
+      <button type="submit" id="joinBtn">進入房間</button>
+      <p class="msg bad" id="joinMsg"></p>
+    </form>
+    <p class="note" id="modeNote">正在連線…</p>
+  </section>
+
+  <!-- 等待室 -->
+  <section id="v-lobby" class="stack hidden">
+    <h2>等待室</h2>
+    <p>房間密碼 <b id="lobbyCode" style="letter-spacing:.2em"></b>。等隊友都進來、全部按下準備，遊戲就會自動開始。</p>
+    <div class="card stack hidden" id="lateBox"><b>這個房間的遊戲已經開始了</b><p style="margin:0">可能是隊友已經先出發，也可能是這組密碼之前用過。</p><button id="lateJoinBtn">加入隊友目前的進度</button><button id="lateResetBtn" class="alt">重新開始這個房間（大家都會回到等待室）</button></div>
+    <div class="card" id="plistCard"><ul class="players" id="plist"></ul></div>
+    <button id="readyBtn">我準備好了</button>
+    <button id="startBtn" class="pur hidden">全員到齊，開始！</button>
+    <button id="leaveBtn" class="alt">換房間</button>
+  </section>
+
+  <!-- 開場劇情 -->
+  <section id="v-intro" class="stack hidden">
+    <h2>沉睡的校園記憶</h2>
+    <div class="card story">
+      <p>學長姊之間一直流傳著一個說法：校園裡的每一件公共藝術，都是過去學生的「思想」化成的。每一件作品都藏著自己的傳說，也守著一片記憶碎片。</p>
+      <p>只要解開每件作品的傳說、找回所有記憶碎片，就能喚醒沉睡的校園守護靈，並得到通往寶藏的線索。</p>
+      <p>可是最近，碎片一片片消失，作品也漸漸「不再思考」了。趁畢業之前，你們要把它們一一找回來。</p>
+      <p>而你們的第一站，是光復校區的〈三朵會思考的花〉。</p>
+    </div>
+    <button id="toMap">打開校園地圖</button>
+  </section>
+
+  <!-- 地圖 -->
+  <section id="v-map" class="stack hidden">
+    <h2>校園地圖</h2>
+    <div class="map" id="map"></div>
+    <div class="legend"><span><i style="background:var(--red)"></i>進行中</span><span><i style="background:var(--ok)"></i>已完成</span><span><i style="background:var(--line)"></i>未解鎖</span></div>
+    <p class="note">校園示意圖，正式版換成你們學校的地圖。點亮起來的圖釘進入關卡。</p>
+    <button id="toEnd" class="pur hidden">看結局（試玩）</button>
+  </section>
+
+  <!-- 第一關 -->
+  <section id="v-station" class="stack hidden">
+    <p class="note" style="margin:0">第一關 · 〈三朵會思考的花〉</p>
+    <h2>三姊妹的視界</h2>
+    <div class="card story"><p>三位聰明的姊妹曾一起藏了一份寶藏。後來三人為了誰的想法，最後大吵一架，誰也不肯讓步，轉身背對背，從此化成三朵鋼鐵的花。她們的身體變得鏤空，變得像花，卻又保有人的姿態。有人說，<b style="color:var(--red)">那些鏤空的地方就像她們的視野</b>：從不同角度看過去，就像思考一樣，會看見不同的畫面。寶藏就這樣被遺忘在校園某處，再也沒有人打開。</p><p>校園流傳著一個說法：<br><b style="color:var(--red)">「三姊妹的念頭還封在花的身體裡。只要站對位置，讓姊妹的身影重疊，就能看見她們共同記得的那句暗號。」</b></p><p>傳說還留下了一張圖。只要解開這張圖的秘密，就能得到寶藏。</p><p>圖裡畫的，正是這三朵花：<i class="dot" style="background:#F8CAEB"></i><b>粉色是大姊</b>、<i class="dot" style="background:#E597A6"></i><b>紅色是二姊</b>、<i class="dot" style="background:#A1A3CC"></i><b>紫色是小妹</b>。</p><p>今天，你經過這三朵花，想起了這個傳說。如果找回暗號，也許你就能替她們打開那個寶藏。</p></div>
+    <div class="clue" id="clueCard" role="note" aria-label="傳說的圖">
+      <div class="clue-h">傳說的圖</div>
+      <h3 class="clue-t">姊妹們在看哪裡？</h3>
+      <div class="clue-wrap"><img src="clue.png" alt="線索圖：三姊妹，紅色記號標出要看的位置" class="clue-img"><svg class="sight hidden" id="sight" viewBox="0 0 2000 1397" preserveAspectRatio="none" aria-hidden="true">
+<defs><marker id="m1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D97DBE"/></marker><marker id="m2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D2667C"/></marker><marker id="m3" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6E72B8"/></marker></defs>
+<g fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="26 22">
+<path d="M535 275 Q 790 300 995 520" stroke="#D97DBE" marker-end="url(#m1)"/>
+<path d="M1320 315 Q 1190 620 1110 905" stroke="#D2667C" marker-end="url(#m2)"/>
+<path d="M1005 405 Q 1260 320 1505 380" stroke="#6E72B8" marker-end="url(#m3)"/>
+</g></svg></div>
+      <button type="button" id="sightBtn" class="alt" style="margin-top:16px">看不出她們的視線？幫我畫出來</button>
+    </div>
+    <form id="ansForm" class="card stack" autocomplete="off">
+      <div class="sentence">在<input class="blank" id="a1" maxlength="2" placeholder="□□" style="width:4.2em" aria-label="第一格，2 個字">下，騎<input class="blank" id="a2" maxlength="3" placeholder="□□□" style="width:5.4em" aria-label="第二格，3 個字">10 分鐘的距離，在<input class="blank" id="a3" maxlength="1" placeholder="□" style="width:3em" aria-label="第三格，1 個字">的底下。</div>
+      <button type="submit">送出暗號</button>
+      <p class="msg" id="ansMsg" aria-live="polite"></p>
+    </form>
+    <div class="card stack">
+      <div class="bar" style="margin:0"><b>提示</b><span id="hintCount"></span></div>
+      <ol class="hints" id="hintList"></ol>
+      <button id="hintBtn" class="alt">需要提示（全隊都看得到）</button>
+    </div>
+    <button id="backMap" class="alt">回地圖</button>
+  </section>
+
+  <!-- 過關 -->
+  <section id="v-clear" class="stack hidden">
+    <h2>暗號找回來了</h2>
+    <div class="frag">憶</div>
+    <div class="card story"><p>三朵花輕輕一震，彷彿終於願意轉過身來。寶藏裡躺著第一片記憶碎片，還有一行字，指向下一件作品的位置。</p></div>
+    <p class="note">你們找回了第一片記憶碎片（1 / 全部）。下一件作品的位置之後由組員決定。</p>
+    <button id="clearMap">回地圖，前往下一關</button>
+  </section>
+
+  <!-- 未完成關卡 -->
+  <section id="v-todo" class="stack hidden">
+    <h2 id="todoTitle">下一關</h2>
+    <div class="card"><p style="margin:0">這一關由其他組員設計中。正式版會在這裡放上它的劇情、題目和提示。</p></div>
+    <button id="todoBack" class="alt">回地圖</button>
+  </section>
+
+  <!-- 結局 -->
+  <section id="v-end" class="stack hidden">
+    <h2>試玩結束：守護靈還在沉睡</h2>
+    <div class="card story"><p>正式版裡，集齊所有記憶碎片後，校園的守護靈會醒來，這裡會播出結局。</p></div>
+    <div class="stats"><div><b id="sTime">–</b>花費時間</div><div><b id="sHint">–</b>用掉提示</div></div>
+    <button id="resetBtn" class="alt">重開這個房間</button>
+  </section>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const VIEWS = ['join','lobby','intro','map','station','clear','todo','end'];
+const HINTS = ['注意圖中人物的視線：站到她的背後，讓鏤空的地方框住她注視的姊妹，再看那位姊妹右邊、紅色圈起來的地方。','三個詞照順序是：大姊的視線、二姊的視線、小妹的視線。','第一格是大姊說的會亮的，第二格是二姊不想走路時騎的，第三格是小妹選的約定地點。'];
+const ANS = [['路燈','街燈'],['腳踏車','自行車'],['樹']];
+let lateJoin = false, api = null, shared = false, me = {id:'', name:''}, code = '', room = null, players = [], view = 'join', unsub = [], tick = null;
+
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function show(v){view=v;VIEWS.forEach(n=>$('v-'+n).classList.toggle('hidden',n!==v));window.scrollTo(0,0);renderBar();}
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.replace(/\s+/g,'').replace(/[台]/g,'臺');
+function fmt(ms){if(!ms||ms<0)return '0:00';const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0');}
+
+/* ---- 資料層：共用資料庫，沒有就退回單機 ---- */
+function localApi(){
+  const key = c => 'tsv-room-'+c, subs = {};
+  const load = c => {try{return JSON.parse(store.get(key(c))||'null')}catch(e){return null}};
+  const save = (c,d) => {store.set(key(c),JSON.stringify(d));(subs[c]||[]).forEach(f=>f(d));};
+  return {
+    async ensureRoom(c){if(!load(c))save(c,{room:{started:false,stage:0,hints:0,startedAt:null},players:{}});return load(c).room;},
+    async listPlayers(c){const d=load(c);return d?Object.keys(d.players):[];},
+    async updateRoom(c,p){const d=load(c);Object.assign(d.room,p);save(c,d);},
+    async setPlayer(c,id,p){const d=load(c);d.players[id]=Object.assign(d.players[id]||{},p);save(c,d);},
+    watch(c,onRoom,onPlayers){const f=d=>{onRoom(d.room);onPlayers(Object.entries(d.players).map(([id,v])=>Object.assign({id},v)));};(subs[c]=subs[c]||[]).push(f);f(load(c));return [()=>{subs[c]=subs[c].filter(x=>x!==f)}];}
+  };
+}
+function dbApi(db){
+  const rd = c => db.doc('rooms/'+c), pc = c => db.collection('rooms/'+c+'/players');
+  return {
+    async ensureRoom(c){const s=await rd(c).get();if(!s.exists&&!(s.metadata&&s.metadata.fromCache)){const d={started:false,stage:0,hints:0,startedAt:null};await rd(c).set(d);return d;}return s.exists?s.data():null;},
+    async listPlayers(c){const q=await pc(c).get();return q.docs.map(d=>d.id);},
+    async updateRoom(c,p){await rd(c).update(p);},
+    async setPlayer(c,id,p){const r=pc(c).doc(id),s=await r.get();if(s.exists)await r.update(p);else await r.set(p);},
+    watch(c,onRoom,onPlayers){
+      const a=rd(c).onSnapshot(s=>onRoom(s.exists?s.data():null),()=>{});
+      const b=pc(c).onSnapshot(q=>onPlayers(q.docs.map(d=>Object.assign({id:d.id},d.data()))),()=>{});
+      return [a,b];
+    }
+  };
+}
+
+/* ---- 畫面 ---- */
+function renderBar(){
+  const inGame = room && room.started && !['join','lobby'].includes(view);
+  $('barL').textContent = code && view!=='join' ? '房間 '+code+(shared?'':'（單機）') : '試玩版';
+  $('barR').innerHTML = inGame ? '⏱ <b id="clock">'+fmt(Date.now()-(room.startedAt||Date.now()))+'</b>' : '';
+}
+function renderLobby(){
+  const mine = players.find(p=>p.id===me.id);
+  $('plist').innerHTML = players.length ? players.sort((a,b)=>(a.at||0)-(b.at||0)).map(p=>'<li><span>'+esc(p.name||'玩家')+(p.id===me.id?'（你）':'')+'</span><span class="tag'+(p.ready?' on':'')+'">'+(p.ready?'準備好了':'等待中')+'</span></li>').join('') : '<li class="note">載入隊員中…</li>';
+  const ready = !!(mine&&mine.ready);
+  $('readyBtn').textContent = ready ? '取消準備' : '我準備好了';
+  $('readyBtn').className = (ready ? 'alt' : '')+(lateJoin&&room&&room.started?' hidden':'');
+  const all = players.length>0 && players.every(p=>p.ready);
+  $('startBtn').classList.toggle('hidden',!all);
+  if(all && room && !room.started){
+    const first = players.map(p=>p.id).sort()[0];
+    if(first===me.id) api.updateRoom(code,{started:true,startedAt:Date.now()}).catch(()=>{});
+  }
+}
+function renderMap(){
+  const st = room ? room.stage : 0;
+  const pins = [
+    {k:'s1',x:120,y:210,name:'三朵會思考的花',state:st>=1?'done':'on'},
+    {k:'s2',x:300,y:120,name:'第二關',state:st>=1?'on':'lock'},
+    {k:'s3',x:470,y:230,name:'第三關',state:'lock'},
+    {k:'fin',x:420,y:70,name:'最終關',state:'lock'}
+  ];
+  const col = s => s==='done'?'var(--ok)':s==='on'?'var(--red)':'var(--line)';
+  const pin = p => '<g class="pin'+(p.state==='lock'?' locked':'')+'" data-k="'+p.k+'" tabindex="'+(p.state==='lock'?-1:0)+'" role="button" aria-label="'+p.name+'">'
+    +(p.state==='on'?'<circle class="pulse" cx="'+p.x+'" cy="'+p.y+'" r="16" fill="var(--red)" opacity=".5"/>':'')
+    +'<path d="M'+p.x+' '+(p.y+18)+' C '+(p.x-16)+' '+(p.y)+', '+(p.x-16)+' '+(p.y-22)+', '+p.x+' '+(p.y-22)+' C '+(p.x+16)+' '+(p.y-22)+', '+(p.x+16)+' '+p.y+', '+p.x+' '+(p.y+18)+'Z" fill="'+col(p.state)+'" stroke="var(--card)" stroke-width="2"/>'
+    +'<text x="'+p.x+'" y="'+(p.y-3)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">'+(p.state==='done'?'✓':p.state==='lock'?'?':'!')+'</text>'
+    +'<text x="'+p.x+'" y="'+(p.y+38)+'" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="#fff" stroke-width="4">'+(p.state==='lock'?'尚未解鎖':p.name)+'</text></g>';
+  $('map').innerHTML = '<svg viewBox="0 0 560 320" role="img" aria-label="校園示意地圖">'
+    +'<rect width="560" height="320" fill="#fff"/>'
+    +'<path d="M0 260 C 140 250, 220 170, 330 175 S 500 120, 560 110" stroke="var(--line)" stroke-width="22" fill="none" stroke-linecap="round"/>'
+    +'<path d="M250 0 C 260 90, 230 200, 280 320" stroke="var(--line)" stroke-width="16" fill="none"/>'
+    +'<ellipse cx="130" cy="120" rx="80" ry="48" fill="#5fae7a" opacity=".25"/><text x="130" y="125" text-anchor="middle" font-size="13" fill="var(--mute)">大草皮</text>'
+    +'<rect x="350" y="20" width="140" height="70" rx="10" fill="var(--pur)" opacity=".14"/><text x="420" y="40" text-anchor="middle" font-size="13" fill="var(--mute)">圖書館</text>'
+    +'<rect x="360" y="250" width="170" height="54" rx="10" fill="var(--pur)" opacity=".14"/><text x="445" y="292" text-anchor="middle" font-size="13" fill="var(--mute)">教學大樓</text>'
+    +'<rect x="20" y="270" width="110" height="40" rx="10" fill="var(--pur)" opacity=".14"/><text x="75" y="295" text-anchor="middle" font-size="13" fill="var(--mute)">校門</text>'
+    +(st>=1?'<path d="M120 210 Q 200 150 300 120" stroke="var(--ok)" stroke-width="3" stroke-dasharray="6 7" fill="none"/>':'')
+    +pins.map(pin).join('')+'</svg>';
+  $('map').querySelectorAll('.pin:not(.locked)').forEach(g=>{
+    const go=()=>{const k=g.dataset.k;if(k==='s1')show(st>=1?'clear':'station');else{$('todoTitle').textContent='第二關';show('todo');}};
+    g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+  });
+  $('toEnd').classList.toggle('hidden',st<1);
+}
+function renderHints(){
+  const n = room ? Math.min(room.hints||0,HINTS.length) : 0;
+  $('hintList').innerHTML = HINTS.slice(0,n).map(h=>'<li>'+esc(h)+'</li>').join('');
+  $('hintCount').textContent = n+' / '+HINTS.length;
+  $('hintBtn').disabled = n>=HINTS.length;
+  $('hintBtn').textContent = n>=HINTS.length ? '提示已經全部打開' : '需要提示（全隊都看得到）';
+}
+function renderEnd(){
+  if(!room)return;
+  $('sTime').textContent = fmt((room.doneAt||Date.now())-(room.startedAt||Date.now()));
+  $('sHint').textContent = (room.hints||0)+' 次';
+}
+function onRoom(r){
+  room = r;
+  if(!r)return;
+  if(!r.started && view!=='join') show('lobby');
+  else if(r.started && view==='lobby' && !lateJoin) show('intro');
+  if(r.stage>=1 && view==='station'){$('ansMsg').textContent='';show('clear');}
+  renderHints(); if(view==='map')renderMap(); if(view==='end')renderEnd(); renderLobby(); renderBar();
+  $('lateBox').classList.toggle('hidden',!(lateJoin&&r.started&&view==='lobby'));
+  ['readyBtn','plistCard'].forEach(id=>$(id).classList.toggle('hidden',lateJoin&&r.started));
+}
+function onPlayers(list){players=list;renderLobby();}
+
+/* ---- 動作 ---- */
+async function join(c,name){
+  code=c;me.name=name;store.set('tsv-last',JSON.stringify({code:c,name}));
+  unsub.forEach(f=>{try{typeof f==='function'&&f()}catch(e){}});unsub=[];
+  $('lobbyCode').textContent=c;show('lobby');
+  const r0=await api.ensureRoom(c);
+  lateJoin=!!(r0&&r0.started);
+  if(r0&&r0.started&&r0.startedAt&&Date.now()-r0.startedAt>2*3600*1000){await resetRoom();lateJoin=false;}
+  await api.setPlayer(c,me.id,{name,ready:false,at:Date.now()});
+  unsub=api.watch(c,onRoom,onPlayers);
+}
+$('joinForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const c=$('code').value.trim(), n=$('nick').value.trim();
+  if(!/^\d{4}$/.test(c)){$('joinMsg').textContent='房間密碼要是 4 位數字。';return;}
+  if(!n){$('joinMsg').textContent='請先輸入暱稱。';return;}
+  if(!api){$('joinMsg').textContent='還在連線，請稍等幾秒再按。';return;}
+  $('joinMsg').textContent='';$('joinBtn').disabled=true;
+  try{await join(c,n);}catch(err){show('join');$('joinMsg').textContent='進不去房間，可能沒有寫入權限。請請關主確認分享設定。';}
+  $('joinBtn').disabled=false;
+});
+$('readyBtn').addEventListener('click',()=>{const m=players.find(p=>p.id===me.id);api.setPlayer(code,me.id,{ready:!(m&&m.ready)}).catch(()=>{});});
+$('startBtn').addEventListener('click',()=>{if(room&&!room.started)api.updateRoom(code,{started:true,startedAt:Date.now()}).catch(()=>{});});
+$('leaveBtn').addEventListener('click',()=>{lateJoin=false;api.setPlayer(code,me.id,{ready:false}).catch(()=>{});show('join');});
+$('toMap').addEventListener('click',()=>{show('map');renderMap();});
+$('backMap').addEventListener('click',()=>{show('map');renderMap();});
+$('clearMap').addEventListener('click',()=>{show('map');renderMap();});
+$('todoBack').addEventListener('click',()=>{show('map');renderMap();});
+$('toEnd').addEventListener('click',()=>{show('end');renderEnd();});
+$('hintBtn').addEventListener('click',()=>{const n=(room&&room.hints)||0;if(n<HINTS.length)api.updateRoom(code,{hints:n+1}).catch(()=>{});});
+$('ansForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=['a1','a2','a3'].map(id=>norm($(id).value));
+  const right=v.map((x,i)=>ANS[i].includes(x));
+  const n=right.filter(Boolean).length, m=$('ansMsg');
+  if(n===3){m.className='msg ok';m.textContent='正確！';api.updateRoom(code,{stage:1,doneAt:Date.now()}).catch(()=>{});}
+  else{m.className='msg bad';m.textContent=n===0?'三格都還不對。讓鏤空框住她看著的姊妹，再往那位姊妹的右邊看。':'三格裡有 '+n+' 格對了，再看看其他的。';}
+});
+async function resetRoom(){
+  await api.updateRoom(code,{started:false,stage:0,hints:0,startedAt:null,doneAt:null}).catch(()=>{});
+  const ids=await api.listPlayers(code).catch(()=>players.map(p=>p.id));
+  for(const id of ids)await api.setPlayer(code,id,{ready:false}).catch(()=>{});
+  ['a1','a2','a3'].forEach(id=>$(id).value='');
+}
+$('resetBtn').addEventListener('click',resetRoom);
+$('lateJoinBtn').addEventListener('click',()=>{lateJoin=false;$('lateBox').classList.add('hidden');show('intro');});
+$('lateResetBtn').addEventListener('click',async()=>{lateJoin=false;await resetRoom();show('lobby');onRoom(room);});
+$('sightBtn').addEventListener('click',()=>{const on=$('sight').classList.toggle('hidden');$('sightBtn').textContent=on?'看不出她們的視線？幫我畫出來':'收起視線';});
+$('code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);});
+tick=setInterval(()=>{const c=$('clock');if(c&&room&&room.startedAt)c.textContent=fmt(Date.now()-room.startedAt);},1000);
+
+try{const last=JSON.parse(store.get('tsv-last')||'null');if(last){$('nick').value=last.name||'';$('code').value=last.code||'';}}catch(e){}
+
+/* ---- 啟動（Demo：一隊一支手機，進度存在這支手機） ---- */
+me.id=store.get('tsv-id')||('p'+Math.random().toString(36).slice(2,10));store.set('tsv-id',me.id);
+api=localApi();shared=true;
+$('modeNote').textContent='Demo 版：一隊用一支手機一起玩。';
+}
+</script>
+</body>
+</html>
